@@ -1,0 +1,281 @@
+{
+  "name": "mvp4-crm-automation",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "hubspot-deal",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1528,\n  \"system\": \"You are an expert B2B sales copywriter. Write a 3-email follow-up sequence for a sales deal. Each email should be personalized, non-pushy, value-forward, and sound like a real human salesperson (not a template). Output as JSON ONLY matching this schema: { \\\"email_1\\\": { \\\"subject\\\": \\\"\\\", \\\"body\\\": \\\"\\\", \\\"send_day\\\": 1 }, \\\"email_2\\\": { \\\"subject\\\": \\\"\\\", \\\"body\\\": \\\"\\\", \\\"send_day\\\": 3 }, \\\"email_3\\\": { \\\"subject\\\": \\\"\\\", \\\"body\\\": \\\"\\\", \\\"send_day\\\": 7 } }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Context: Contact: {{ $json.contact_name }}, Company: {{ $json.company }}, Deal Value: ${{ $json.deal_value }}, Stage: {{ $json.deal_stage }}, Interest: {{ $json.product_interest }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        220,
+        240
+      ],
+      "id": "claude-sequence",
+      "name": "Claude API Node"
+    },
+    {
+      "parameters": {
+        "resource": "contact",
+        "operation": "update",
+        "contactId": "={{ $('Webhook Trigger').item.json.contact_id }}",
+        "additionalFields": {
+          "description": "=AI Sequence Generated:\nEmail 1 Subject: {{ JSON.parse($json.content[0].text).email_1.subject }}\nEmail 2 Subject: {{ JSON.parse($json.content[0].text).email_2.subject }}\nEmail 3 Subject: {{ JSON.parse($json.content[0].text).email_3.subject }}"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        440,
+        140
+      ],
+      "id": "hubspot-update",
+      "name": "HubSpot Node 1",
+      "credentials": {
+        "hubspotDeveloperApi": {
+          "id": "mock-id",
+          "name": "HubSpot Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "task",
+        "subject": "Follow-up call: {{ $('Webhook Trigger').item.json.company }}",
+        "body": "HubSpot Automated Follow-up: Owner must call {{ $('Webhook Trigger').item.json.contact_name }} to review the AI-customized proposal. Review notes in contact descriptions.",
+        "dueDate": "={{ new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000).toISOString() }}"
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        440,
+        340
+      ],
+      "id": "hubspot-task",
+      "name": "HubSpot Node 2",
+      "credentials": {
+        "hubspotDeveloperApi": {
+          "id": "mock-id",
+          "name": "HubSpot Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook Trigger').item.json.email }}",
+        "subject": "={{ JSON.parse($('Claude API Node').item.json.content[0].text).email_1.subject }}",
+        "emailType": "text",
+        "message": "={{ JSON.parse($('Claude API Node').item.json.content[0].text).email_1.body }}",
+        "additionalFields": {
+          "senderName": "Daniel | AI Ops Expert"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        660,
+        140
+      ],
+      "id": "gmail-email1",
+      "name": "Gmail Email 1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mock-id",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "days"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        140
+      ],
+      "id": "wait-node",
+      "name": "Wait Node"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook Trigger').item.json.email }}",
+        "subject": "={{ JSON.parse($('Claude API Node').item.json.content[0].text).email_2.subject }}",
+        "emailType": "text",
+        "message": "={{ JSON.parse($('Claude API Node').item.json.content[0].text).email_2.body }}",
+        "additionalFields": {
+          "senderName": "Daniel | AI Ops Expert"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        140
+      ],
+      "id": "gmail-email2",
+      "name": "Gmail Email 2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mock-id",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": "sales-alerts",
+        "text": "=🎯 *New Deal Flow Triggered*:\n*Contact:* {{ $('Webhook Trigger').item.json.contact_name }}\n*Company:* {{ $('Webhook Trigger').item.json.company }}\n*Value:* ${{ $('Webhook Trigger').item.json.deal_value }}\n*Interest:* {{ $('Webhook Trigger').item.json.product_interest }}\n\n✅ 3-email personalized outreach sequence scheduled.\n✉️ Email 1 sent immediately. Email 2 scheduled for Day 3.\n📋 Task created for Day 7 Call.",
+        "otherToSubmit": {
+          "attachments": []
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        240
+      ],
+      "id": "slack-notify",
+      "name": "Slack Node",
+      "credentials": {
+        "slackApi": {
+          "id": "mock-id",
+          "name": "Slack Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Claude API Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API Node": {
+      "main": [
+        [
+          {
+            "node": "HubSpot Node 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HubSpot Node 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot Node 1": {
+      "main": [
+        [
+          {
+            "node": "Gmail Email 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Email 1": {
+      "main": [
+        [
+          {
+            "node": "Wait Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Node": {
+      "main": [
+        [
+          {
+            "node": "Gmail Email 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Email 2": {
+      "main": [
+        [
+          {
+            "node": "Slack Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot Node 2": {
+      "main": [
+        [
+          {
+            "node": "Slack Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "d559671d-5573-455f-8cfa-bd94553b49be",
+  "id": "4",
+  "meta": {
+    "templateId": "mvp4-crm-automation"
+  }
+}

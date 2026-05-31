@@ -1,0 +1,23 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules/
+portfolio-app/node_modules/
+
+# Production builds
+dist/
+portfolio-app/dist/
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

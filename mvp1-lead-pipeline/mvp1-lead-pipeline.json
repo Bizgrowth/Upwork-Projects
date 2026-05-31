@@ -1,0 +1,184 @@
+{
+  "name": "mvp1-lead-pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "lead-intake",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": []
+        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1024,\n  \"system\": \"You are a B2B lead enrichment specialist. Given a form submission, write a personalized outreach email from a consultant named Daniel at AI Ops Expert. The email should reference their company name and specific inquiry. Keep it under 150 words. Output ONLY valid JSON: { \\\"subject\\\": \\\"...\\\", \\\"body\\\": \\\"...\\\" }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Name: {{ $json.first_name }} {{ $json.last_name }}, Company: {{ $json.company }}, Inquiry: {{ $json.inquiry }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        220,
+        240
+      ],
+      "id": "claude-enrichment",
+      "name": "Claude API Node"
+    },
+    {
+      "parameters": {
+        "resource": "contact",
+        "additionalFields": {
+          "company": "={{ $('Webhook Trigger').item.json.company }}",
+          "description": "={{ JSON.parse($json.content[0].text).subject }} - {{ JSON.parse($json.content[0].text).body }}"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [
+        440,
+        240
+      ],
+      "id": "hubspot-create",
+      "name": "Hubspot Node",
+      "credentials": {
+        "hubspotDeveloperApi": {
+          "id": "mock-id",
+          "name": "HubSpot Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook Trigger').item.json.email }}",
+        "subject": "={{ JSON.parse($('Claude API Node').item.json.content[0].text).subject }}",
+        "emailType": "text",
+        "message": "={{ JSON.parse($('Claude API Node').item.json.content[0].text).body }}",
+        "additionalFields": {
+          "senderName": "Daniel | AI Ops Expert"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        660,
+        240
+      ],
+      "id": "gmail-send",
+      "name": "Gmail Node",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mock-id",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": "new-leads",
+        "text": "=🔥 *New Lead Received*:\n*Name:* {{ $('Webhook Trigger').item.json.first_name }} {{ $('Webhook Trigger').item.json.last_name }}\n*Company:* {{ $('Webhook Trigger').item.json.company }}\n*Inquiry:* {{ $('Webhook Trigger').item.json.inquiry }}\n\n✅ Contact created in HubSpot CRM\n✉️ Personalized outreach email sent successfully.",
+        "otherToSubmit": {
+          "attachments": []
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [
+        880,
+        240
+      ],
+      "id": "slack-notify",
+      "name": "Slack Node",
+      "credentials": {
+        "slackApi": {
+          "id": "mock-id",
+          "name": "Slack Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Claude API Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API Node": {
+      "main": [
+        [
+          {
+            "node": "Hubspot Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hubspot Node": {
+      "main": [
+        [
+          {
+            "node": "Gmail Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Node": {
+      "main": [
+        [
+          {
+            "node": "Slack Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "e229671d-5573-455f-8cfa-bd94553b49bb",
+  "id": "1",
+  "meta": {
+    "templateId": "mvp1-lead-pipeline"
+  }
+}

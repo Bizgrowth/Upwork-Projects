@@ -1,0 +1,186 @@
+{
+  "name": "mvp6-content-pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "content-repurpose",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.supadata.ai/v1/youtube/transcript?url={{ encodeURIComponent($json.youtube_url) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.SUPADATA_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        220,
+        240
+      ],
+      "id": "fetch-youtube-transcript",
+      "name": "HTTP Request Node"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1024,\n  \"system\": \"Extract the 5 most valuable insights from this transcript as a structured JSON. Output JSON ONLY: { \\\"main_topic\\\": \\\"\\\", \\\"key_points\\\": [\\\"\\\", \\\"\\\", \\\"\\\", \\\"\\\", \\\"\\\"], \\\"target_audience\\\": \\\"\\\", \\\"tone\\\": \\\"\\\", \\\"memorable_quotes\\\": [\\\"\\\", \\\"\\\"] }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        440,
+        240
+      ],
+      "id": "claude-extraction",
+      "name": "Claude - Extraction"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 2048,\n  \"system\": \"You are a world-class social media content strategist. Using these key insights, generate 5 content formats. Output as JSON ONLY matching this schema: { \\\"linkedin_post\\\": \\\"\\\", \\\"twitter_thread\\\": [\\\"tweet1\\\", \\\"tweet2\\\"...], \\\"email_subject\\\": \\\"\\\", \\\"email_body\\\": \\\"\\\", \\\"blog_title\\\": \\\"\\\", \\\"blog_intro\\\": \\\"\\\", \\\"short_form_hooks\\\": [\\\"\\\", \\\"\\\", \\\"\\\", \\\"\\\", \\\"\\\"] }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Context: {{ $('Claude - Extraction').item.json.content[0].text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        660,
+        240
+      ],
+      "id": "claude-formatting",
+      "name": "Claude - Formats"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        880,
+        240
+      ],
+      "id": "webhook-response",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Node": {
+      "main": [
+        [
+          {
+            "node": "Claude - Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude - Extraction": {
+      "main": [
+        [
+          {
+            "node": "Claude - Formats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude - Formats": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "f779671d-5573-455f-8cfa-bd94553b49c0",
+  "id": "6",
+  "meta": {
+    "templateId": "mvp6-content-pipeline"
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "name": "mvp8-multi-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "c-suite-advisor",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1024,\n  \"system\": \"You are a Senior Research Analyst. Your job is to analyze a business challenge and gather relevant context, market conditions, and comparable examples. Be specific and factual. Output JSON ONLY matching this schema: { \\\"situation_summary\\\": \\\"\\\", \\\"market_context\\\": \\\"\\\", \\\"comparable_examples\\\": [], \\\"key_constraints\\\": [] }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Challenge: {{ $json.challenge }} | Industry: {{ $json.industry }} | Company Size: {{ $json.company_size }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        220,
+        240
+      ],
+      "id": "agent-research",
+      "name": "Research Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1024,\n  \"system\": \"You are a Chief Strategy Officer. Based on the research provided, identify 3 strategic options and recommend the best path forward with clear rationale. Output JSON ONLY matching this schema: { \\\"strategic_options\\\": [{\\\"option\\\": \\\"\\\", \\\"pros\\\": [], \\\"cons\\\": [], \\\"cost_estimate\\\": \\\"\\\"}], \\\"recommendation\\\": \\\"\\\", \\\"rationale\\\": \\\"\\\", \\\"success_metrics\\\": [] }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Research Context: {{ $json.content[0].text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        440,
+        240
+      ],
+      "id": "agent-strategy",
+      "name": "Strategy Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1024,\n  \"system\": \"You are a Chief Marketing Officer. Define how to position and message the recommended strategy to the right audience. Output JSON ONLY matching this schema: { \\\"target_audience\\\": \\\"\\\", \\\"core_message\\\": \\\"\\\", \\\"channels\\\": [], \\\"sample_outreach_copy\\\": \\\"\\\", \\\"positioning_statement\\\": \\\"\\\" }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Strategy Context: {{ $json.content[0].text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        660,
+        240
+      ],
+      "id": "agent-marketing",
+      "name": "Marketing Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1528,\n  \"system\": \"You are a Chief Operating Officer. Create a concrete 30-day implementation plan for the recommended strategy. Be specific: tasks, owners, tools, and success metrics. Output JSON ONLY matching this schema: { \\\"week_1_actions\\\": [], \\\"week_2_actions\\\": [], \\\"week_3_actions\\\": [], \\\"week_4_actions\\\": [], \\\"tools_required\\\": [], \\\"estimated_hours\\\": 0, \\\"first_action_today\\\": \\\"\\\" }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Marketing Context: {{ $json.content[0].text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        880,
+        240
+      ],
+      "id": "agent-operations",
+      "name": "Operations Agent"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge agent responses\nconst research = JSON.parse($('Research Agent').first().json.content[0].text);\nconst strategy = JSON.parse($('Strategy Agent').first().json.content[0].text);\nconst marketing = JSON.parse($('Marketing Agent').first().json.content[0].text);\nconst operations = JSON.parse($('Operations Agent').first().json.content[0].text);\n\nreturn [{\n  json: {\n    challenge: $('Webhook Trigger').first().json.challenge,\n    research,\n    strategy,\n    marketing,\n    operations,\n    compiled_at: new Date().toISOString()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        240
+      ],
+      "id": "merge-agent-outputs",
+      "name": "Code Node"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        240
+      ],
+      "id": "webhook-response",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Marketing Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marketing Agent": {
+      "main": [
+        [
+          {
+            "node": "Operations Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operations Agent": {
+      "main": [
+        [
+          {
+            "node": "Code Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Node": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "f779671d-5573-455f-8cfa-bd94553b49c2",
+  "id": "8",
+  "meta": {
+    "templateId": "mvp8-multi-agent"
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "name": "mvp3-document-processor",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "document-extract",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.document_type }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "invoice"
+            },
+            {
+              "value2": "contract"
+            },
+            {
+              "value2": "lease"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        180,
+        240
+      ],
+      "id": "switch-doc-type",
+      "name": "Switch Node"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1024,\n  \"system\": \"You are a financial document extraction specialist. Extract all key data from this invoice with maximum accuracy. Output ONLY valid JSON matching this schema: { \\\"vendor_name\\\": \\\"\\\", \\\"invoice_number\\\": \\\"\\\", \\\"invoice_date\\\": \\\"\\\", \\\"due_date\\\": \\\"\\\", \\\"line_items\\\": [{\\\"description\\\": \\\"\\\", \\\"quantity\\\": 0, \\\"unit_price\\\": 0, \\\"total\\\": 0}], \\\"subtotal\\\": 0, \\\"tax_rate\\\": \\\"\\\", \\\"total_amount_due\\\": 0, \\\"payment_terms\\\": \\\"\\\", \\\"billing_address\\\": \\\"\\\" }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $('Webhook Trigger').item.json.document_text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        400,
+        100
+      ],
+      "id": "claude-invoice",
+      "name": "Extract Invoice"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1528,\n  \"system\": \"You are a legal document extraction specialist. Extract all key contract data with maximum accuracy. Output ONLY valid JSON matching this schema: { \\\"party_1\\\": \\\"\\\", \\\"party_2\\\": \\\"\\\", \\\"effective_date\\\": \\\"\\\", \\\"expiration_date\\\": \\\"\\\", \\\"auto_renewal\\\": \\\"\\\", \\\"payment_amount\\\": \\\"\\\", \\\"payment_schedule\\\": \\\"\\\", \\\"governing_law\\\": \\\"\\\", \\\"termination_notice_period\\\": \\\"\\\", \\\"key_obligations\\\": [] }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $('Webhook Trigger').item.json.document_text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        400,
+        240
+      ],
+      "id": "claude-contract",
+      "name": "Extract Contract"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1528,\n  \"system\": \"You are a commercial lease extraction specialist. Extract all key lease data with maximum accuracy. Output ONLY valid JSON matching this schema: { \\\"landlord\\\": \\\"\\\", \\\"tenant\\\": \\\"\\\", \\\"property_address\\\": \\\"\\\", \\\"commencement_date\\\": \\\"\\\", \\\"termination_date\\\": \\\"\\\", \\\"monthly_rent\\\": \\\"\\\", \\\"security_deposit\\\": \\\"\\\", \\\"permitted_use\\\": \\\"\\\", \\\"maintenance_responsibilities\\\": \\\"\\\" }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $('Webhook Trigger').item.json.document_text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        400,
+        380
+      ],
+      "id": "claude-lease",
+      "name": "Extract Lease"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "={{ $env.GOOGLE_SHEETS_SHEET_ID }}",
+        "range": "Sheet1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        680,
+        240
+      ],
+      "id": "google-sheets-append",
+      "name": "Google Sheets Node",
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "mock-id",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        900,
+        240
+      ],
+      "id": "webhook-response",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Node": {
+      "main": [
+        [
+          {
+            "node": "Extract Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Contract",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Lease",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Invoice": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Contract": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Lease": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Node": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "f449671d-5573-455f-8cfa-bd94553b49bd",
+  "id": "3",
+  "meta": {
+    "templateId": "mvp3-document-processor"
+  }
+}

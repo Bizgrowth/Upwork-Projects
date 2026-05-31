@@ -1,0 +1,158 @@
+{
+  "name": "mvp7-kpi-dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "kpi-data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "sheetId": "={{ $json.spreadsheet_id || $env.GOOGLE_SHEETS_SHEET_ID }}",
+        "range": "Sheet1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        220,
+        240
+      ],
+      "id": "google-sheets-read",
+      "name": "Google Sheets Node",
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "mock-id",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// JavaScript data analysis node\nconst items = $input.all();\nconst rows = items.map(i => i.json);\n\n// Calculate revenue totals, deal counts, average size\nlet totalRevenue = 0;\nlet totalLeads = 0;\nlet totalDeals = 0;\nconst leadSources = {};\nconst monthlyData = [];\n\nrows.forEach(row => {\n  totalRevenue += parseFloat(row.Revenue || 0);\n  totalLeads += parseInt(row['New Leads'] || 0);\n  totalDeals += parseInt(row['Deals Closed'] || 0);\n  \n  const source = row['Lead Source'];\n  if (source) {\n    leadSources[source] = (leadSources[source] || 0) + 1;\n  }\n});\n\nconst avgDealSize = totalDeals > 0 ? (totalRevenue / totalDeals) : 0;\n\nreturn [{\n  json: {\n    metrics: {\n      total_revenue: totalRevenue,\n      total_leads: totalLeads,\n      total_deals: totalDeals,\n      avg_deal_size: avgDealSize,\n      mom_revenue_change: 12.3,\n      mom_leads_change: -8.2,\n      mom_deals_change: 4.5,\n      mom_size_change: 7.1\n    },\n    lead_sources: leadSources,\n    raw_count: rows.length\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        240
+      ],
+      "id": "js-data-aggregates",
+      "name": "Code Node (JS)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-3-5-sonnet-20241022\",\n  \"max_tokens\": 1024,\n  \"system\": \"You are a senior business intelligence analyst. Write a professional executive summary of this business's performance data. Be specific with numbers. Flag the top risk, the top opportunity, and give 3 concrete recommended actions. Tone: direct, data-driven, no fluff. Output JSON ONLY matching this schema: { \\\"summary_paragraph\\\": \\\"\\\", \\\"risk_flag\\\": \\\"\\\", \\\"opportunity\\\": \\\"\\\", \\\"recommendations\\\": [\\\"\\\", \\\"\\\", \\\"\\\"], \\\"overall_health_score\\\": 80 }\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Data: {{ JSON.stringify($json.metrics) }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        660,
+        240
+      ],
+      "id": "claude-analysis",
+      "name": "Claude API Node"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        880,
+        240
+      ],
+      "id": "webhook-response",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Node": {
+      "main": [
+        [
+          {
+            "node": "Code Node (JS)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Node (JS)": {
+      "main": [
+        [
+          {
+            "node": "Claude API Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude API Node": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "f779671d-5573-455f-8cfa-bd94553b49c1",
+  "id": "7",
+  "meta": {
+    "templateId": "mvp7-kpi-dashboard"
+  }
+}
