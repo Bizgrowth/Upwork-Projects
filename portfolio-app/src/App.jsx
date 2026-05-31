@@ -34,7 +34,12 @@ export default function App() {
       desc: 'Form ➔ HubSpot ➔ Gmail ➔ Slack',
       component: LeadPipelineDemo,
       icon: Network,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#00D4C8',
+        '--brand-teal-hover': '#00fceb',
+        '--brand-teal-dark': '#00b0a5'
+      }
     },
     {
       id: 'chat',
@@ -42,7 +47,12 @@ export default function App() {
       desc: 'Citing answers from indexed PDFs',
       component: KnowledgeChatDemo,
       icon: BookOpen,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#10B981',
+        '--brand-teal-hover': '#34D399',
+        '--brand-teal-dark': '#059669'
+      }
     },
     {
       id: 'processor',
@@ -50,7 +60,12 @@ export default function App() {
       desc: 'Structured JSON from contracts & invoices',
       component: DocumentProcessorDemo,
       icon: Binary,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#8B5CF6',
+        '--brand-teal-hover': '#A78BFA',
+        '--brand-teal-dark': '#7C3AED'
+      }
     },
     {
       id: 'crm',
@@ -58,7 +73,12 @@ export default function App() {
       desc: 'HubSpot triggers outreach sequences',
       component: CRMAutomationDemo,
       icon: Target,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#3B82F6',
+        '--brand-teal-hover': '#60A5FA',
+        '--brand-teal-dark': '#2563EB'
+      }
     },
     {
       id: 'outreach',
@@ -66,7 +86,12 @@ export default function App() {
       desc: 'Hyper-personalized prospect lines',
       component: OutreachPipelineDemo,
       icon: Mail,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#F59E0B',
+        '--brand-teal-hover': '#FBBF24',
+        '--brand-teal-dark': '#D97706'
+      }
     },
     {
       id: 'content',
@@ -74,7 +99,12 @@ export default function App() {
       desc: '1 video ➔ 5 social formats in 60s',
       component: ContentPipelineDemo,
       icon: Video,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#EC4899',
+        '--brand-teal-hover': '#F472B6',
+        '--brand-teal-dark': '#DB2777'
+      }
     },
     {
       id: 'kpi',
@@ -82,7 +112,12 @@ export default function App() {
       desc: 'Operational data charts + AI reports',
       component: KPIDashboardDemo,
       icon: BarChart3,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#06B6D4',
+        '--brand-teal-hover': '#22D3EE',
+        '--brand-teal-dark': '#0891B2'
+      }
     },
     {
       id: 'agent',
@@ -90,7 +125,12 @@ export default function App() {
       desc: 'AI executive advisory simulation',
       component: MultiAgentDemo,
       icon: Cpu,
-      color: 'text-brand-teal'
+      color: 'text-brand-teal',
+      themeStyles: {
+        '--brand-teal': '#EF4444',
+        '--brand-teal-hover': '#F87171',
+        '--brand-teal-dark': '#DC2626'
+      }
     }
   ];
 
@@ -168,6 +208,9 @@ export default function App() {
     const DemoComponent = current.component;
     return <DemoComponent />;
   };
+
+  const activeDemoObj = demoList.find(d => d.id === activeDemo);
+  const activeThemeStyles = activeDemoObj ? activeDemoObj.themeStyles : {};
 
   return (
     <div className="min-h-screen bg-brand-navy flex flex-col md:flex-row">
@@ -270,11 +313,15 @@ export default function App() {
         </div>
       )}
 
-      {/* Active Demo Canvas */}
-      <div className="flex-grow flex flex-col min-w-0 overflow-y-auto">
+      {/* Active Demo Canvas with dynamic theme styling */}
+      <div 
+        className="flex-grow flex flex-col min-w-0 overflow-y-auto"
+        style={activeThemeStyles}
+      >
         {renderActiveDemo()}
       </div>
 
     </div>
   );
 }
+
