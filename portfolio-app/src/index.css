@@ -9,9 +9,9 @@
   --color-brand-navy-light: #161c2d;
   --color-brand-navy: #0A0F1E;
   --color-brand-navy-dark: #05070f;
-  --color-brand-teal: var(--brand-teal, #00D4C8);
-  --color-brand-teal-hover: var(--brand-teal-hover, #00fceb);
-  --color-brand-teal-dark: var(--brand-teal-dark, #00b0a5);
+  --color-brand-teal: #00D4C8;
+  --color-brand-teal-hover: #00fceb;
+  --color-brand-teal-dark: #00b0a5;
   --color-brand-slate: #2A3245;
   --color-brand-warm-white: #F5F5F0;
 }

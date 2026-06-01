@@ -36,9 +36,9 @@ export default function App() {
       icon: Network,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#00D4C8',
-        '--brand-teal-hover': '#00fceb',
-        '--brand-teal-dark': '#00b0a5'
+        '--color-brand-teal': '#00D4C8',
+        '--color-brand-teal-hover': '#00fceb',
+        '--color-brand-teal-dark': '#00b0a5'
       }
     },
     {
@@ -49,9 +49,9 @@ export default function App() {
       icon: BookOpen,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#10B981',
-        '--brand-teal-hover': '#34D399',
-        '--brand-teal-dark': '#059669'
+        '--color-brand-teal': '#10B981',
+        '--color-brand-teal-hover': '#34D399',
+        '--color-brand-teal-dark': '#059669'
       }
     },
     {
@@ -62,9 +62,9 @@ export default function App() {
       icon: Binary,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#8B5CF6',
-        '--brand-teal-hover': '#A78BFA',
-        '--brand-teal-dark': '#7C3AED'
+        '--color-brand-teal': '#8B5CF6',
+        '--color-brand-teal-hover': '#A78BFA',
+        '--color-brand-teal-dark': '#7C3AED'
       }
     },
     {
@@ -75,9 +75,9 @@ export default function App() {
       icon: Target,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#3B82F6',
-        '--brand-teal-hover': '#60A5FA',
-        '--brand-teal-dark': '#2563EB'
+        '--color-brand-teal': '#3B82F6',
+        '--color-brand-teal-hover': '#60A5FA',
+        '--color-brand-teal-dark': '#2563EB'
       }
     },
     {
@@ -88,9 +88,9 @@ export default function App() {
       icon: Mail,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#F59E0B',
-        '--brand-teal-hover': '#FBBF24',
-        '--brand-teal-dark': '#D97706'
+        '--color-brand-teal': '#F59E0B',
+        '--color-brand-teal-hover': '#FBBF24',
+        '--color-brand-teal-dark': '#D97706'
       }
     },
     {
@@ -101,9 +101,9 @@ export default function App() {
       icon: Video,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#EC4899',
-        '--brand-teal-hover': '#F472B6',
-        '--brand-teal-dark': '#DB2777'
+        '--color-brand-teal': '#EC4899',
+        '--color-brand-teal-hover': '#F472B6',
+        '--color-brand-teal-dark': '#DB2777'
       }
     },
     {
@@ -114,9 +114,9 @@ export default function App() {
       icon: BarChart3,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#06B6D4',
-        '--brand-teal-hover': '#22D3EE',
-        '--brand-teal-dark': '#0891B2'
+        '--color-brand-teal': '#06B6D4',
+        '--color-brand-teal-hover': '#22D3EE',
+        '--color-brand-teal-dark': '#0891B2'
       }
     },
     {
@@ -127,9 +127,9 @@ export default function App() {
       icon: Cpu,
       color: 'text-brand-teal',
       themeStyles: {
-        '--brand-teal': '#EF4444',
-        '--brand-teal-hover': '#F87171',
-        '--brand-teal-dark': '#DC2626'
+        '--color-brand-teal': '#EF4444',
+        '--color-brand-teal-hover': '#F87171',
+        '--color-brand-teal-dark': '#DC2626'
       }
     }
   ];
